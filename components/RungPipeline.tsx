@@ -14,6 +14,19 @@ const SCENE_COLOR: Record<string, string> = {
 const mainRungs = rungs.filter((r) => Number.isInteger(r.number));
 const subRungsAfter = (n: number) =>
   rungs.filter((r) => !Number.isInteger(r.number) && Math.floor(r.number) === n);
+const subRungsBefore = rungs.filter(
+  (r) => !Number.isInteger(r.number) && r.number < mainRungs[0].number,
+);
+
+const tick = (s: (typeof rungs)[number]) => (
+  <a
+    key={s.id}
+    className="pipe-tick"
+    href={`#rung-${s.number}`}
+    title={`${s.number} — ${s.name}`}
+    aria-label={`${s.number} — ${s.name}`}
+  />
+);
 
 export function RungPipeline({ activeScene }: { activeScene: string }) {
   return (
@@ -27,6 +40,9 @@ export function RungPipeline({ activeScene }: { activeScene: string }) {
       <div className="pipeline">
         {mainRungs.map((r, i) => (
           <span key={r.id} className="pipe-seg">
+            {i === 0 && subRungsBefore.length > 0 && (
+              <span className="pipe-link">{subRungsBefore.map(tick)}</span>
+            )}
             <a
               className={`pipe-chip${r.sceneKey === activeScene ? " active" : ""}`}
               href={`#rung-${r.number}`}
@@ -43,15 +59,7 @@ export function RungPipeline({ activeScene }: { activeScene: string }) {
             </a>
             {i < mainRungs.length - 1 && (
               <span className="pipe-link">
-                {subRungsAfter(r.number).map((s) => (
-                  <a
-                    key={s.id}
-                    className="pipe-tick"
-                    href={`#rung-${s.number}`}
-                    title={`${s.number} — ${s.name}`}
-                    aria-label={`${s.number} — ${s.name}`}
-                  />
-                ))}
+                {subRungsAfter(r.number).map(tick)}
               </span>
             )}
           </span>

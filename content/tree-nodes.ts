@@ -8,6 +8,15 @@ export type NodeId =
   | 'skills' | 'sessions' | 'superpowers' | 'memory' | 'knowledge'
   | 'vibe' | 'agents' | 'repo' | 'apis' | 'cron' | 'integrated';
 
+/** The tree's four categories. Shared with the essay so each rung carries the
+ *  same category tag as its node on the tree. */
+export const REGION_CATEGORY: Record<Region, { label: string; color: string }> = {
+  root: { label: 'Root', color: '#E8C76A' },
+  soft: { label: 'General Productivity', color: '#6BA0D6' },
+  cluster: { label: 'Essential Skills & Knowledge', color: '#D97757' },
+  tech: { label: 'Building Tools & Software', color: '#C9A94A' },
+};
+
 export interface ResourceLink {
   source: 'github' | 'docs' | 'video' | 'essay' | 'talk';
   title: string;

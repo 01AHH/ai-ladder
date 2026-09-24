@@ -1,4 +1,5 @@
 import { repoStructureEssay } from "./essays/repo-structure";
+import type { Region } from "./tree-nodes";
 
 export type SkillCard = {
   tag: string;
@@ -22,6 +23,8 @@ export type Rung = {
   seedExample: string;
   /** Tool chips rendered next to the numeral (e.g. ["Claude.ai", "ChatGPT"]) */
   tools: string[];
+  /** Category this rung sits in on the tree (Root, Productivity, Essential, Building) */
+  category: Region;
   /** Scene key driving the per-rung palette (e.g. "prompting", "vibe") */
   sceneKey: string;
   /** Display-italic Socratic line rendered as the bridge AFTER this rung's section */
@@ -43,6 +46,30 @@ export type Rung = {
 
 export const rungs: Rung[] = [
   {
+    id: "planning",
+    number: 0.5,
+    name: "Planning",
+    tagline: "Before you build",
+    time: "~5 min",
+    plain:
+      "Before you touch anything, decide what you're actually building, which tool fits the job, and what the quickest way to get it working is.",
+    definition:
+      "The most expensive mistake I make isn't a bad prompt. It's picking the wrong tool and pushing on it for an hour. So before I do anything, I stop and ask two questions.\n\nFirst: how does this actually need to be built, and what's the best tool for the job? If I'm thinking, drafting, or want a quick one-off, the Claude app is enough. If it needs to live in real files, touch a codebase, or keep growing, it belongs in Claude Code in the terminal. ChatGPT is great for images, voice, and the everyday stuff it's already wired into. DeepSeek is cheap and strong at reasoning, but check where your data goes before you paste anything sensitive into it.\n\nSecond: what's the quickest, easiest way to build all of this out? Does a tool already do it? What's the smallest version that proves it works? Does it need to exist tomorrow, or forever? Five minutes here saves an afternoon later. And if you don't know the answer, ask the AI to plan it with you before it builds anything.",
+    seedExample:
+      '"I want to build X. Before we start, tell me the simplest way to do it, which tool you\'d use (chat, a coding agent, or something that already exists), and what the smallest first version looks like."',
+    tools: ["Claude app", "Claude Code", "ChatGPT", "DeepSeek"],
+    category: "root",
+    sceneKey: "prompting",
+    socraticBridge: "You know what you're building and where. Now, *how do you ask for it*?",
+    bridgeUptag: "Step one",
+    bridgeTarget: {
+      id: "prompting",
+      hook: "You've picked the right tool. Now learn to talk to it.",
+    },
+    brief:
+      "Planning is the step before any building: deciding what you actually need, which tool fits, and the fastest path to a working version. Tool fit: the Claude app (claude.ai) for thinking, drafting, research, and quick one-off outputs; Claude Code in the terminal for anything that lives in real files or a codebase, multi-step builds, and things that need to keep growing; ChatGPT for image generation, voice, and everyday tasks; DeepSeek as a low-cost option with strong reasoning, with a caution to check data handling before sharing sensitive material. Fastest path questions: does an existing tool already do this? What's the smallest version that proves it works? Is it throwaway or long-lived? A good habit is asking the AI to propose a plan and pick a tool before it builds anything. The personalised output should take the user's context, name the one thing they want to build, recommend the tool that fits and why, and sketch the smallest first version plus the quickest route to it.",
+  },
+  {
     id: "prompting",
     number: 1,
     name: "Prompting",
@@ -55,6 +82,7 @@ export const rungs: Rung[] = [
     seedExample:
       '"Read this PDF and pull out the three numbers I should worry about, the one I\'d defend in a meeting, and the question I\'m not asking."',
     tools: ["Claude.ai", "ChatGPT", "a browser tab"],
+    category: "root",
     sceneKey: "prompting",
     socraticBridge: "What if the answer couldn't fit in a paragraph, but in a *working website*?",
     bridgeUptag: "Step two",
@@ -80,6 +108,7 @@ export const rungs: Rung[] = [
       alt: "Lovable generating a soft-toy boutique landing page from a single prompt, chat panel on the left, working site on the right.",
       caption: "One prompt in. A real, working site out.",
     },
+    category: "tech",
     sceneKey: "vibe",
     socraticBridge: "But what if you want to *customise it further*, and vibe coding can't quite get you there?",
     bridgeUptag: "Step three",
@@ -108,6 +137,7 @@ export const rungs: Rung[] = [
       alt: "Claude Code running inside a macOS terminal window.",
       caption: "The agent lives here, not in a chat window.",
     },
+    category: "tech",
     sceneKey: "agents",
     socraticBridge: "What if you didn't have to re-explain *every time*?",
     bridgeUptag: "Step four",
@@ -130,6 +160,7 @@ export const rungs: Rung[] = [
       "The first folder of skills I dropped into `~/.claude/skills` changed the way I work. A skill is a small markdown file that tells the agent how to do a specific thing. Drop a folder of them in, and the agent stops being a generic chatbot and starts having opinions. A debugging skill that refuses to propose a fix until I've run the failing test. A brainstorming skill that won't let me charge into code without a design. A TDD skill that writes the test first, every time. I didn't change the model. I changed *what it does*, and unlike a prompt, the change persists into every future conversation, including the ones I haven't had yet.",
     seedExample: "",
     tools: ["Claude Code skills", ".claude/skills/", "superpowers"],
+    category: "cluster",
     sceneKey: "skills",
     socraticBridge: "But what happens when your session fills up *before* the skill has done its work?",
     bridgeUptag: "Step 4.5",
@@ -175,6 +206,7 @@ export const rungs: Rung[] = [
     seedExample:
       '"My session is 80% full and I still have three things to ship. Compact the chat, pin the open decisions to a scratch file, and start fresh for the next task."',
     tools: ["/compact", "Haiku", "subagents", "/memory", "CLAUDE.md"],
+    category: "cluster",
     sceneKey: "skills",
     socraticBridge:
       "What if you didn't have to re-explain who you are *at the start of every session* in the first place?",
@@ -199,6 +231,7 @@ export const rungs: Rung[] = [
     seedExample:
       '"Move every standing fact about your team (names, roles, tools, the things you\'ve already said no to) into a /memory folder. Watch the next conversation skip the warm-up."',
     tools: ["CLAUDE.md", "/memory", "Anthropic memory tool"],
+    category: "cluster",
     sceneKey: "memory",
     socraticBridge: "What if the whole *substrate* was written for the model on purpose?",
     bridgeUptag: "Step six",
@@ -227,6 +260,7 @@ export const rungs: Rung[] = [
       alt: "GitHub contribution graph showing almost no activity for eleven months and a dense green block in the final six weeks.",
       caption: "My GitHub the year before I started writing into a repo, and the six weeks after.",
     },
+    category: "tech",
     sceneKey: "repo",
     socraticBridge: "But there's one file at the root the agent reads *before everything else*. Do you know what it is?",
     bridgeUptag: "Step 6.5",
@@ -251,6 +285,7 @@ export const rungs: Rung[] = [
     seedExample:
       '"Open the root of any project. Create a CLAUDE.md. Three sections: who I am, what we are building, three rules I keep breaking. Watch the next session pick up where the last one left off."',
     tools: ["CLAUDE.md", "Claude Code"],
+    category: "cluster",
     sceneKey: "repo",
     socraticBridge: "What if the model didn't live in a chat window *at all*?",
     bridgeUptag: "Step seven",
@@ -274,6 +309,7 @@ export const rungs: Rung[] = [
     seedExample:
       '"Every new support ticket gets read, classified, and tagged before a human sees it."',
     tools: ["anthropic SDK", "webhooks", "cron"],
+    category: "tech",
     sceneKey: "apis",
     socraticBridge: "What if it didn't just *answer*, but *acted*?",
     bridgeUptag: "Step eight",
@@ -297,6 +333,7 @@ export const rungs: Rung[] = [
     seedExample:
       '"Read every reply in this thread, update the deal stage in HubSpot, and send a follow-up at 9am their time."',
     tools: ["Gmail", "Calendar", "Slack", "your CRM", "your DB"],
+    category: "tech",
     sceneKey: "integrated",
     socraticBridge: "Where on the ladder is your foot *right now*?",
     bridgeUptag: "Now pick one",

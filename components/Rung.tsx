@@ -1,6 +1,7 @@
 "use client";
 
 import { rungs, type Rung as RungType } from "@/content/rungs";
+import { REGION_CATEGORY } from "@/content/tree-nodes";
 import { InspirationGallery } from "./InspirationGallery";
 import { GenerateDemo } from "./GenerateDemo";
 import { renderInlineMarkdown } from "./markdown";
@@ -19,6 +20,16 @@ function fmtNum(n: number): string {
   return n < 10 ? `0${n}` : String(n);
 }
 
+function CategoryTag({ rung }: { rung: RungType }) {
+  const { label, color } = REGION_CATEGORY[rung.category];
+  return (
+    <span className="rung-category">
+      <span className="dot" style={{ background: color }} />
+      {label}
+    </span>
+  );
+}
+
 export function Rung({ rung, getContext }: Props) {
   const isClimax = rung.id === "skills";
 
@@ -27,6 +38,7 @@ export function Rung({ rung, getContext }: Props) {
       <span className="step">↑ Step {rung.number} of {TOTAL}</span>
       <span>{rung.tagline}</span>
       <span>{rung.time}</span>
+      <CategoryTag rung={rung} />
     </div>
   );
 
@@ -54,6 +66,7 @@ export function Rung({ rung, getContext }: Props) {
             <div className="rung-meta" style={{ marginTop: 12 }}>
               <span className="step">↑ Step {rung.number} of {TOTAL}</span>
               <span>{rung.tagline}</span>
+              <CategoryTag rung={rung} />
             </div>
             <h3 className="rung-name">
               <em>{rung.name}.</em>

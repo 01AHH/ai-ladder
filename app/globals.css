@@ -764,6 +764,11 @@ a { color: var(--accent); }
   margin-bottom: 10px;
 }
 .rung-meta .step { color: var(--accent); }
+.rung-category { display: inline-flex; align-items: center; gap: 8px; }
+.rung-category .dot {
+  width: 7px; height: 7px; border-radius: 999px; flex: none;
+  box-shadow: 0 0 0 1px var(--rule-2);
+}
 .rung-numeral {
   font-family: var(--display);
   font-style: italic;

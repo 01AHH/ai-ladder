@@ -18,6 +18,9 @@ const SCENE_COLOR: Record<string, string> = {
 const mainRungs = rungs.filter((r) => Number.isInteger(r.number));
 const subsAfter = (n: number) =>
   rungs.filter((r) => !Number.isInteger(r.number) && Math.floor(r.number) === n);
+const subsBefore = rungs.filter(
+  (r) => !Number.isInteger(r.number) && r.number < mainRungs[0].number,
+);
 
 function chunk<T>(list: T[], size: number): T[][] {
   const out: T[][] = [];
@@ -66,8 +69,15 @@ export function RungGrid({ getContext, onReadOnPaper }: Props) {
     <div className="if-grid" role="list" aria-label="The eight rungs">
       {chunk(mainRungs, 4).map((row, i) => {
         const subs = row.flatMap((r) => subsAfter(r.number));
+        const pre = i === 0 ? subsBefore : [];
         return (
           <div className="if-row" key={i}>
+            {pre.map((s) => (
+              <div className="if-subwrap" key={s.id}>
+                {cell(s, true)}
+                {panel([s])}
+              </div>
+            ))}
             <div className="if-row-cells">{row.map((r) => cell(r))}</div>
             {panel(row)}
             {subs.map((s) => (
