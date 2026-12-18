@@ -9,7 +9,7 @@ import { InspirationGallery } from "@/components/InspirationGallery";
 type Props = {
   rung: RungType;
   getContext: () => string;
-  onReadOnPaper: (rungNumber: number) => void;
+  onReadOnPaper: (rungId: string) => void;
 };
 
 export function RungPanel({ rung, getContext, onReadOnPaper }: Props) {
@@ -71,7 +71,7 @@ export function RungPanel({ rung, getContext, onReadOnPaper }: Props) {
       <InspirationGallery rungId={rung.id} />
 
       {rung.socraticBridge && <p className="if-bridge">{rung.socraticBridge}</p>}
-      <button className="if-paper-link" onClick={() => onReadOnPaper(rung.number)}>
+      <button className="if-paper-link" onClick={() => onReadOnPaper(rung.id)}>
         Read this rung on paper →
       </button>
     </div>

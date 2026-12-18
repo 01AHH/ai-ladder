@@ -6,6 +6,8 @@ type Props = {
   uptag: string;
   line: string;
   sceneKey: string;
+  /** Ladder key of the rung this bridge follows */
+  ladderKey?: string;
 };
 
 function renderInline(text: string) {
@@ -24,9 +26,9 @@ function renderInline(text: string) {
   return out;
 }
 
-export function Bridge({ uptag, line, sceneKey }: Props) {
+export function Bridge({ uptag, line, sceneKey, ladderKey }: Props) {
   return (
-    <div className="bridge" data-scene-key={sceneKey}>
+    <div className="bridge" data-scene-key={sceneKey} data-ladder-key={ladderKey}>
       <div className="uptag">{uptag}</div>
       <p className="line">{renderInline(line)}</p>
     </div>

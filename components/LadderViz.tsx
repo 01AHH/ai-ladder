@@ -1,26 +1,47 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { rungsInPath, rungLabel, rungAnchor } from "@/content/rungs";
+import { PATH_ORDER, PATHS } from "@/content/paths";
 
 type Tick = {
   key: string;
   href: string;
   y: number;
   label: string;
+  /** Sub-steps (e.g. 3.5) draw a shorter rung */
+  sub?: boolean;
 };
 
-const TICKS: Tick[] = [
-  { key: "hero", href: "#hero", y: 40, label: "00" },
-  { key: "prompting", href: "#rung-1", y: 124, label: "01" },
-  { key: "vibe", href: "#rung-2", y: 208, label: "02" },
-  { key: "agents", href: "#rung-3", y: 292, label: "03" },
-  { key: "skills", href: "#rung-4", y: 376, label: "04" },
-  { key: "memory", href: "#rung-5", y: 460, label: "05" },
-  { key: "repo", href: "#rung-6", y: 544, label: "06" },
-  { key: "apis", href: "#rung-7", y: 628, label: "07" },
-  { key: "integrated", href: "#rung-8", y: 712, label: "08" },
-  { key: "step", href: "#step", y: 790, label: "⚑" },
-];
+/** Ticks follow the page: hero, foundations, the fork, path A, path B, the note. */
+function buildTicks(): Tick[] {
+  const raw: Omit<Tick, "y">[] = [{ key: "hero", href: "#hero", label: "00" }];
+  for (const path of PATH_ORDER) {
+    if (path === "agent") raw.push({ key: "fork", href: "#fork", label: "⑂" });
+    if (path !== "foundations") {
+      raw.push({
+        key: `path-${path}`,
+        href: `#path-${path}`,
+        label: PATHS[path].prefix,
+      });
+    }
+    for (const r of rungsInPath(path)) {
+      raw.push({
+        key: r.id,
+        href: `#${rungAnchor(r)}`,
+        label: rungLabel(r),
+        sub: !Number.isInteger(r.number),
+      });
+    }
+  }
+  raw.push({ key: "step", href: "#step", label: "⚑" });
+  const top = 40;
+  const bottom = 790;
+  const gap = (bottom - top) / (raw.length - 1);
+  return raw.map((t, i) => ({ ...t, y: Math.round(top + i * gap) }));
+}
+
+const TICKS = buildTicks();
 
 type Props = {
   activeKey: string;
@@ -50,7 +71,10 @@ export function LadderViz({ activeKey }: Props) {
         <line className="lv-rail" x1="86" x2="86" y1="20" y2="800" />
 
         {TICKS.map((t) => (
-          <g key={t.key} className={`lv-rung${activeKey === t.key ? " active" : ""}`}>
+          <g
+            key={t.key}
+            className={`lv-rung${t.sub ? " sub" : ""}${activeKey === t.key ? " active" : ""}`}
+          >
             <rect
               className="lv-rung-hit"
               x="0"
@@ -59,7 +83,13 @@ export function LadderViz({ activeKey }: Props) {
               height="32"
               onClick={() => onTickClick(t.href)}
             />
-            <line className="lv-rung-bar" x1="34" x2="86" y1={t.y} y2={t.y} />
+            <line
+              className="lv-rung-bar"
+              x1={t.sub ? 46 : 34}
+              x2={t.sub ? 74 : 86}
+              y1={t.y}
+              y2={t.y}
+            />
             <text className="lv-rung-num" x="22" y={t.y + 4} textAnchor="end">
               {t.label}
             </text>

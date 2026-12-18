@@ -1,6 +1,6 @@
 import Anthropic from "@anthropic-ai/sdk";
 import { NextRequest } from "next/server";
-import { rungs } from "@/content/rungs";
+import { rungs, nextRungInPath } from "@/content/rungs";
 import { buildSystemPrompt, loadCoachPrompt, varsFromRung } from "@/lib/coach";
 import { checkRateLimit } from "@/lib/rateLimit";
 
@@ -56,7 +56,7 @@ export async function POST(req: NextRequest) {
   }
 
   const rung = rungs[rungIndex];
-  const nextRung = rungs[rungIndex + 1] ?? null;
+  const nextRung = nextRungInPath(rung);
   const vars = varsFromRung(rung, userContext, nextRung);
   const template = await loadCoachPrompt();
   const system = buildSystemPrompt(template, vars);

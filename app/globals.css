@@ -1724,3 +1724,180 @@ footer.site .wink .dot { color: var(--accent); }
   .climb-cta .short { display: inline; }
   .theme-toggle { padding: 5px 9px; letter-spacing: 0.1em; }
 }
+
+/* ============================================================
+   TWO PATHS — the fork, path intros, project proof, grouped pipeline
+   ============================================================ */
+.fork .scene-inner,
+.path-intro .scene-inner {
+  display: grid;
+  gap: 4vh;
+}
+.fork-eyebrow,
+.path-head .path-tag {
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+.fork h2,
+.path-intro h2 {
+  font-family: var(--sans);
+  font-weight: 800;
+  font-size: clamp(44px, 6.6vw, 96px);
+  line-height: 0.96;
+  letter-spacing: -0.03em;
+  margin: 0;
+  text-wrap: balance;
+  color: var(--ink);
+}
+.fork h2 em,
+.path-intro h2 em {
+  font-family: var(--display);
+  font-style: italic;
+  font-weight: 400;
+  color: var(--accent);
+  letter-spacing: -0.01em;
+}
+.fork-lede,
+.path-lede {
+  font-size: clamp(18px, 1.4vw, 22px);
+  line-height: 1.5;
+  color: var(--ink);
+  max-width: 60ch;
+  margin: 0;
+}
+.path-lede em {
+  font-family: var(--display);
+  font-style: italic;
+  color: var(--accent);
+}
+.fork-cards {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+}
+.fork-card {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 28px 28px 24px;
+  border: 1px solid var(--rule-2);
+  border-radius: 18px;
+  background: var(--bg-soft);
+  text-decoration: none;
+  color: var(--ink);
+  transition: border-color 180ms, transform 180ms;
+}
+.fork-card:hover {
+  border-color: var(--accent);
+  transform: translateY(-2px);
+}
+.fork-tag,
+.fork-steps,
+.fork-go {
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.fork-go { color: var(--accent); margin-top: auto; }
+.fork-title {
+  font-family: var(--sans);
+  font-weight: 700;
+  font-size: clamp(28px, 2.8vw, 40px);
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+}
+.fork-title em {
+  font-family: var(--display);
+  font-style: italic;
+  font-weight: 400;
+  color: var(--accent);
+}
+.fork-body { font-size: 16px; line-height: 1.5; color: var(--ink-soft); }
+.fork-steps { letter-spacing: 0.12em; line-height: 1.6; }
+
+.path-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 16px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--rule-2);
+}
+.path-skip {
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--muted);
+  text-decoration: none;
+}
+.path-skip:hover { color: var(--accent); }
+
+.projects {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  border-top: 1px solid var(--rule);
+}
+.projects li { border-bottom: 1px solid var(--rule); }
+.projects a {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 16px 16px 16px 0;
+  text-decoration: none;
+  color: var(--ink);
+}
+.projects a:hover .project-name { color: var(--accent); }
+.project-name {
+  font-family: var(--display);
+  font-style: italic;
+  font-size: 21px;
+  transition: color 160ms;
+}
+.project-what { font-size: 14px; line-height: 1.4; color: var(--muted); }
+.projects-all {
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--accent);
+  text-decoration: none;
+  justify-self: start;
+}
+
+.pipe-group {
+  display: grid;
+  grid-template-columns: 96px 1fr;
+  align-items: center;
+  gap: 12px;
+}
+.pipe-group-label {
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.pipe-group[data-path="agent"] .pipe-group-label,
+.pipe-group[data-path="coding"] .pipe-group-label { color: var(--accent); }
+.pipe-group .pipe-seg { flex: 0 0 auto; }
+.pipe-group .pipe-link { flex: 0 0 28px; }
+
+.lv-rung.sub .lv-rung-num { font-size: 9px; }
+
+@media (max-width: 720px) {
+  .fork-cards { grid-template-columns: 1fr; }
+  .projects { grid-template-columns: 1fr 1fr; }
+  .pipe-group { grid-template-columns: 1fr; gap: 0; padding-top: 8px; }
+}
+@media (max-width: 420px) {
+  .projects { grid-template-columns: 1fr; }
+}
