@@ -1,6 +1,12 @@
 "use client";
 
-import { rungs, type Rung as RungType } from "@/content/rungs";
+import {
+  rungLabel,
+  rungAnchor,
+  rungsInPath,
+  type Rung as RungType,
+} from "@/content/rungs";
+import { PATHS } from "@/content/paths";
 import { REGION_CATEGORY } from "@/content/tree-nodes";
 import { InspirationGallery } from "./InspirationGallery";
 import { GenerateDemo } from "./GenerateDemo";
@@ -12,12 +18,19 @@ type Props = {
   getContext: () => string;
 };
 
-const TOTAL = String(
-  rungs.filter((r) => Number.isInteger(r.number)).length,
-).padStart(2, "0");
+/** Count of whole steps on this rung's path, e.g. "05" or "A3". */
+function pathTotal(rung: RungType): string {
+  const whole = rungsInPath(rung.path).filter((r) => Number.isInteger(r.number));
+  const prefix = PATHS[rung.path].prefix;
+  return prefix ? `${prefix}${whole.length}` : String(whole.length).padStart(2, "0");
+}
 
-function fmtNum(n: number): string {
-  return n < 10 ? `0${n}` : String(n);
+function StepTag({ rung }: { rung: RungType }) {
+  return (
+    <span className="step">
+      ↑ {PATHS[rung.path].short} · Step {rungLabel(rung)} of {pathTotal(rung)}
+    </span>
+  );
 }
 
 function CategoryTag({ rung }: { rung: RungType }) {
@@ -35,7 +48,7 @@ export function Rung({ rung, getContext }: Props) {
 
   const meta = (
     <div className="rung-meta">
-      <span className="step">↑ Step {rung.number} of {TOTAL}</span>
+      <StepTag rung={rung} />
       <span>{rung.tagline}</span>
       <span>{rung.time}</span>
       <CategoryTag rung={rung} />
@@ -56,15 +69,16 @@ export function Rung({ rung, getContext }: Props) {
     return (
       <section
         className="scene rung climax"
-        id={`rung-${rung.number}`}
+        id={rungAnchor(rung)}
         data-scene-key={rung.sceneKey}
+        data-ladder-key={rung.id}
       >
         <div className="scene-inner">
           <div className="rung-stage">
             <div className="climax-stamp">Where the agent gets opinions</div>
-            <h2 className="rung-numeral">{fmtNum(rung.number)}</h2>
+            <h2 className="rung-numeral">{rungLabel(rung)}</h2>
             <div className="rung-meta" style={{ marginTop: 12 }}>
-              <span className="step">↑ Step {rung.number} of {TOTAL}</span>
+              <StepTag rung={rung} />
               <span>{rung.tagline}</span>
               <CategoryTag rung={rung} />
             </div>
@@ -113,8 +127,9 @@ export function Rung({ rung, getContext }: Props) {
   return (
     <section
       className="scene rung"
-      id={`rung-${rung.number}`}
+      id={rungAnchor(rung)}
       data-scene-key={rung.sceneKey}
+        data-ladder-key={rung.id}
     >
       <div className="scene-inner">
         <div className="rung-stage">
@@ -124,8 +139,8 @@ export function Rung({ rung, getContext }: Props) {
               Number.isInteger(rung.number) ? "" : " sub"
             }`}
           >
-            {fmtNum(rung.number)}
-            <span className="of">/{TOTAL}</span>
+            {rungLabel(rung)}
+            <span className="of">/{pathTotal(rung)}</span>
           </h2>
           <h3 className="rung-name">
             <em>{rung.name}.</em>
