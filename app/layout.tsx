@@ -3,10 +3,20 @@ import { Analytics } from "@vercel/analytics/next";
 import "./globals.css";
 import "./interface.css";
 
+/** The canonical home of this page is the copy on Arthur's blog, so search
+ *  engines credit one URL instead of splitting rank across two. */
+const CANONICAL = "https://arthur-hinton-portfolio.vercel.app/writing/ai-ladder";
+const TITLE = "The AI Ladder: Use AI as an Agent or a Coding Tool";
+const DESCRIPTION =
+  "A practical guide to using AI. Learn the foundations everyone needs (prompting, session limits, memory, CLAUDE.md), then pick a path: AI agents that do work for you, or AI coding tools to build your own software.";
+
 export const metadata: Metadata = {
-  title: "AI Ladder · a personalised guide",
-  description:
-    "A field guide to what you can actually do with AI, written for the work you do.",
+  title: TITLE,
+  description: DESCRIPTION,
+  alternates: { canonical: CANONICAL },
+  authors: [{ name: "Arthur Hinton", url: "https://arthur-hinton-portfolio.vercel.app" }],
+  openGraph: { type: "article", url: CANONICAL, title: TITLE, description: DESCRIPTION },
+  twitter: { card: "summary_large_image", title: TITLE, description: DESCRIPTION },
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
