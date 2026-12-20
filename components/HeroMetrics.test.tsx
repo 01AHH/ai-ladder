@@ -1,6 +1,6 @@
 import { render, screen } from "@testing-library/react";
 import { HeroMetrics, countDistinctTools } from "./HeroMetrics";
-import { rungs } from "@/content/rungs";
+import { rungs, rungsInPath } from "@/content/rungs";
 
 describe("countDistinctTools", () => {
   it("counts distinct tool strings across rungs", () => {
@@ -12,16 +12,16 @@ describe("countDistinctTools", () => {
 describe("HeroMetrics", () => {
   it("renders the four metrics with computed values", () => {
     render(<HeroMetrics />);
-    const rungCount = rungs.filter((r) => Number.isInteger(r.number)).length;
-    expect(screen.getByText("rungs to climb")).toBeInTheDocument();
+    expect(screen.getByText("foundations")).toBeInTheDocument();
     expect(
-      screen.getByText(String(rungCount).padStart(2, "0"))
+      screen.getByText(String(rungsInPath("foundations").length).padStart(2, "0"))
     ).toBeInTheDocument();
+    expect(screen.getByText("paths to pick")).toBeInTheDocument();
+    expect(screen.getByText("02")).toBeInTheDocument();
     expect(screen.getByText("tools mapped")).toBeInTheDocument();
     expect(
       screen.getByText(String(countDistinctTools(rungs)))
     ).toBeInTheDocument();
-    expect(screen.getByText("step at a time")).toBeInTheDocument();
     expect(screen.getByText("tracking")).toBeInTheDocument();
   });
 });

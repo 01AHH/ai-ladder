@@ -246,3 +246,14 @@ html.theme-dark .mode-cursor.big .label { display: block; }
   html.theme-dark .if-panel > * { animation: none; }
   html.theme-dark .mode-cursor { display: none; }
 }
+
+/* Path headers between groups of cells */
+.if-path-head {
+  font-family: var(--mono, "JetBrains Mono", monospace);
+  font-size: 11px;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: #E05B2B;
+  padding: 28px 0 10px;
+}
+.if-path-head[data-path="foundations"] { color: rgba(255, 255, 255, 0.55); padding-top: 0; }

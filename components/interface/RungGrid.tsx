@@ -1,7 +1,9 @@
 "use client";
 
 import { useState } from "react";
-import { rungs, type Rung as RungType } from "@/content/rungs";
+import { Fragment } from "react";
+import { rungs, rungsInPath, rungLabel, type Rung as RungType } from "@/content/rungs";
+import { PATH_ORDER, PATHS } from "@/content/paths";
 import { RungPanel } from "./RungPanel";
 
 const SCENE_COLOR: Record<string, string> = {
@@ -15,12 +17,6 @@ const SCENE_COLOR: Record<string, string> = {
   integrated: "#E08468",
 };
 
-const mainRungs = rungs.filter((r) => Number.isInteger(r.number));
-const subsAfter = (n: number) =>
-  rungs.filter((r) => !Number.isInteger(r.number) && Math.floor(r.number) === n);
-const subsBefore = rungs.filter(
-  (r) => !Number.isInteger(r.number) && r.number < mainRungs[0].number,
-);
 
 function chunk<T>(list: T[], size: number): T[][] {
   const out: T[][] = [];
@@ -30,7 +26,7 @@ function chunk<T>(list: T[], size: number): T[][] {
 
 type Props = {
   getContext: () => string;
-  onReadOnPaper: (rungNumber: number) => void;
+  onReadOnPaper: (rungId: string) => void;
 };
 
 export function RungGrid({ getContext, onReadOnPaper }: Props) {
@@ -47,7 +43,7 @@ export function RungGrid({ getContext, onReadOnPaper }: Props) {
       onClick={() => toggle(r.id)}
     >
       <span className="if-cell-num">
-        {Number.isInteger(r.number) ? String(r.number).padStart(2, "0") : r.number}
+        {rungLabel(r)}
       </span>
       <span className="if-cell-name">{r.name}</span>
       <span className="if-cell-plain">{r.plain}</span>
@@ -66,8 +62,21 @@ export function RungGrid({ getContext, onReadOnPaper }: Props) {
     );
 
   return (
-    <div className="if-grid" role="list" aria-label="The eight rungs">
-      {chunk(mainRungs, 4).map((row, i) => {
+    <div className="if-grid" role="list" aria-label="Foundations, then two paths">
+      {PATH_ORDER.map((path) => {
+        const list = rungsInPath(path);
+        const main = list.filter((r) => Number.isInteger(r.number));
+        const subsAfter = (n: number) =>
+          list.filter((r) => !Number.isInteger(r.number) && Math.floor(r.number) === n);
+        const subsBefore = list.filter(
+          (r) => !Number.isInteger(r.number) && r.number < main[0].number,
+        );
+        return (
+          <Fragment key={path}>
+            <div className="if-path-head" data-path={path}>
+              {PATHS[path].label}
+            </div>
+            {chunk(main, 4).map((row, i) => {
         const subs = row.flatMap((r) => subsAfter(r.number));
         const pre = i === 0 ? subsBefore : [];
         return (
@@ -87,6 +96,9 @@ export function RungGrid({ getContext, onReadOnPaper }: Props) {
               </div>
             ))}
           </div>
+        );
+            })}
+          </Fragment>
         );
       })}
     </div>

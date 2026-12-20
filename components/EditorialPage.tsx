@@ -1,7 +1,8 @@
 "use client";
 
-import { useEffect, useRef } from "react";
-import { rungs } from "@/content/rungs";
+import { Fragment, useEffect, useRef, useState, type ComponentType } from "react";
+import { rungs, rungsInPath, rungLabel, rungAnchor } from "@/content/rungs";
+import { PATH_ORDER, type PathId } from "@/content/paths";
 import { ContextInput } from "@/components/ContextInput";
 import { Definitions } from "@/components/Definitions";
 import { Rung } from "@/components/Rung";
@@ -11,30 +12,31 @@ import { RungPipeline } from "@/components/RungPipeline";
 import { LadderViz } from "@/components/LadderViz";
 import { TabNav } from "@/components/tree/TabNav";
 import { ThemeToggle } from "@/components/ThemeToggle";
+import {
+  PathFork,
+  AgentPathIntro,
+  CodingPathIntro,
+} from "@/components/PathSections";
 import type { Theme } from "@/lib/useTheme";
 
-const SCENE_LABELS: Record<string, string> = {
-  hero: "Start",
-  prompting: "Prompting",
-  vibe: "Vibe coding",
-  agents: "Coding agents",
-  repo: "Repo structure",
-  apis: "APIs",
-  climax: "Skills",
-  integrated: "Integrated",
-  step: "Step",
+/** Top-bar readout for the non-rung sections. Rungs use their own label. */
+const SECTION_READOUT: Record<string, { n: string; label: string }> = {
+  hero: { n: "00", label: "Start" },
+  fork: { n: "⑂", label: "The fork" },
+  "path-agent": { n: "A", label: "As an agent" },
+  "path-coding": { n: "B", label: "As a coding tool" },
+  step: { n: "⌂", label: "A note" },
 };
 
-const SCENE_NUMS: Record<string, string> = {
-  hero: "00",
-  prompting: "01",
-  vibe: "02",
-  agents: "03",
-  repo: "04",
-  apis: "05",
-  climax: "06",
-  integrated: "07",
-  step: "08",
+function readout(key: string): { n: string; label: string } {
+  const rung = rungs.find((r) => r.id === key);
+  if (rung) return { n: rungLabel(rung), label: rung.name };
+  return SECTION_READOUT[key] ?? SECTION_READOUT.hero;
+}
+
+const PATH_INTRO: Partial<Record<PathId, ComponentType>> = {
+  agent: AgentPathIntro,
+  coding: CodingPathIntro,
 };
 
 type Props = {
@@ -56,6 +58,8 @@ export function EditorialPage({
 }: Props) {
   const contextRef = useRef(context);
   contextRef.current = context;
+  // Which section the reader is on: a rung id, or hero / fork / path-* / step.
+  const [activeKey, setActiveKey] = useState("hero");
 
   // Scroll-driven scene class on <body>. Pick the bg-element whose center
   // is closest to viewport center; toggle body class for the palette morph.
@@ -80,8 +84,11 @@ export function EditorialPage({
         }
       });
       if (best) {
-        const key = (best as HTMLElement).dataset.sceneKey;
+        const el = best as HTMLElement;
+        const key = el.dataset.sceneKey;
         if (key && key !== activeScene) setActiveScene(key);
+        const ladderKey = el.dataset.ladderKey;
+        if (ladderKey) setActiveKey(ladderKey);
       }
     }
     update();
@@ -129,13 +136,11 @@ export function EditorialPage({
         </div>
         <div className="topbar-right">
           <div className="scene-readout">
-            <span className="n">{SCENE_NUMS[activeScene] ?? "00"}</span>
-            <span className="sep">/</span>
-            <span>07</span>
-            <span className="label">{SCENE_LABELS[activeScene] ?? "Start"}</span>
+            <span className="n">{readout(activeKey).n}</span>
+            <span className="label">{readout(activeKey).label}</span>
           </div>
           <ThemeToggle theme={theme} setTheme={setTheme} />
-          <a className="climb-cta" href="#rung-1">
+          <a className="climb-cta" href={`#${rungAnchor(rungs[0])}`}>
             <span className="full">Start climbing</span>
             <span className="short">Climb</span>
             <span aria-hidden="true">↑</span>
@@ -143,10 +148,15 @@ export function EditorialPage({
         </div>
       </header>
 
-      <LadderViz activeKey={activeScene} />
+      <LadderViz activeKey={activeKey} />
 
       <main>
-        <section className="scene hero" id="hero" data-scene-key="hero">
+        <section
+          className="scene hero"
+          id="hero"
+          data-scene-key="hero"
+          data-ladder-key="hero"
+        >
           <div className="scene-inner">
             <div className="eyebrow">
               <span className="pip" />
@@ -171,9 +181,10 @@ export function EditorialPage({
 
             <p className="lede">
               Most people stop at ChatGPT and assume that&apos;s the ceiling.
-              It isn&apos;t. There are seven steps above it, and the gap
-              between step one and step eight is the difference between{" "}
-              <em>using</em> AI and <em>developing</em> with it.
+              It isn&apos;t. But it isn&apos;t one ladder either. There are a
+              few foundations everyone should learn, and then the road splits
+              in two: using AI <em>as an agent</em> that does work for you, or{" "}
+              <em>as a coding tool</em> to build your own software.
             </p>
             <p className="lede">
               I built this because smart people kept asking me how I use AI
@@ -188,15 +199,16 @@ export function EditorialPage({
             <aside className="note">
               <span className="note-eyebrow">On order</span>
               <p className="note-body">
-                These aren&apos;t steps you have to do in sequence.{" "}
-                <em>People pick them up at different stages, in different
-                orders</em>. This is just how I climbed them.
+                Two paths, not one process to follow.{" "}
+                <em>Learn the foundations, then pick the path that fits what
+                you actually want from AI</em>, or walk both. This is just how
+                I see it.
               </p>
             </aside>
 
             <ContextInput value={context} onChange={setContext} />
 
-            <RungPipeline activeScene={activeScene} />
+            <RungPipeline activeKey={activeKey} />
 
             <div className="scroll-hint">
               <span>Or just scroll</span>
@@ -205,23 +217,47 @@ export function EditorialPage({
           </div>
         </section>
 
-        {rungs.map((r, i) => {
-          const prevRung = rungs[i - 1];
+        {PATH_ORDER.map((path) => {
+          const Intro = PATH_INTRO[path];
+          const list = rungsInPath(path);
           return (
-            <div key={r.id}>
-              {prevRung && (
+            <Fragment key={path}>
+              {path === "agent" && <PathFork />}
+              {Intro && <Intro />}
+              {list.map((r, i) => {
+                const prevRung = list[i - 1];
+                return (
+                  <div key={r.id}>
+                    {prevRung && (
+                      <Bridge
+                        uptag={prevRung.bridgeUptag}
+                        line={prevRung.socraticBridge}
+                        sceneKey={prevRung.sceneKey}
+                        ladderKey={prevRung.id}
+                      />
+                    )}
+                    <Rung rung={r} getContext={() => contextRef.current} />
+                  </div>
+                );
+              })}
+              {path === "foundations" && list.length > 0 && (
                 <Bridge
-                  uptag={prevRung.bridgeUptag}
-                  line={prevRung.socraticBridge}
-                  sceneKey={prevRung.sceneKey}
+                  uptag={list[list.length - 1].bridgeUptag}
+                  line={list[list.length - 1].socraticBridge}
+                  sceneKey={list[list.length - 1].sceneKey}
+                  ladderKey={list[list.length - 1].id}
                 />
               )}
-              <Rung rung={r} getContext={() => contextRef.current} />
-            </div>
+            </Fragment>
           );
         })}
 
-        <section className="scene step" id="step" data-scene-key="step">
+        <section
+          className="scene step"
+          id="step"
+          data-scene-key="step"
+          data-ladder-key="step"
+        >
           <div className="scene-inner">
             <aside className="note">
               <span className="note-eyebrow">The one rule</span>
@@ -239,7 +275,8 @@ export function EditorialPage({
               This is just my <em>take</em>, today.
             </h2>
             <p className="step-lede">
-              If you disagree, or think a step is missing,{" "}
+              If you disagree, think a step is missing, or reckon there&apos;s
+              a third path,{" "}
               <a
                 href="https://www.linkedin.com/in/arthur-hinton/"
                 target="_blank"
@@ -257,7 +294,7 @@ export function EditorialPage({
       <footer className="site">
         <div className="colophon">
           Set in Instrument Serif, Inter &amp; JetBrains Mono on warm paper.
-          Composed in one page, one column, one ladder. No tracking. No
+          Composed in one page, one column, two paths. No tracking. No
           newsletter signup. Open source on{" "}
           <a href="https://github.com/01AHH/ai-ladder">GitHub</a>, MIT licensed.
           Fork it, bring your own{" "}

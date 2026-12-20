@@ -22,12 +22,12 @@ export function InterfacePage({ theme, setTheme, context, setContext }: Props) {
   const contextRef = useRef(context);
   contextRef.current = context;
 
-  function readOnPaper(rungNumber: number) {
+  function readOnPaper(rungId: string) {
     setTheme("light");
     requestAnimationFrame(() => {
       requestAnimationFrame(() => {
         document
-          .getElementById(`rung-${rungNumber}`)
+          .getElementById(`rung-${rungId}`)
           ?.scrollIntoView({ block: "start" });
       });
     });
@@ -53,7 +53,8 @@ export function InterfacePage({ theme, setTheme, context, setContext }: Props) {
           <SplitFlap words={FLAP_WORDS} />
           <p className="if-lede">
             A field guide to what&apos;s actually possible with AI right now.
-            Eight rungs, one ladder — open any of them below.
+            Learn the foundations, then pick a path: AI as an agent, or AI as
+            a coding tool. Open any step below.
           </p>
           <ContextInput value={context} onChange={setContext} />
         </section>
@@ -71,7 +72,7 @@ export function InterfacePage({ theme, setTheme, context, setContext }: Props) {
           <a href="https://github.com/01AHH/ai-ladder">GitHub</a>, MIT licensed.
         </div>
         <div className="wink">
-          two brands, one ladder<span className="dot">.</span>
+          two modes, two paths<span className="dot">.</span>
         </div>
       </footer>
     </div>
